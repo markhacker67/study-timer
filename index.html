@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Study Timer</title>
+</head>
+<body>
+  <h1>Study timer</h1>
+  <p>Mode: <span id="mode">Focus</span></p>
+  <p id="time">25:00</p>
+  <button id="start">Start</button>
+  <button id="reset">Reset</button>
+  <p>Finished focus sessions: <span id="count">0</span></p>
+
+  <script>
+    const FOCUS = 25 * 60;
+    const BREAK = 5 * 60;
+
+    const modeEl = document.getElementById('mode');
+    const timeEl = document.getElementById('time');
+    const countEl = document.getElementById('count');
+    const startBtn = document.getElementById('start');
+
+    let seconds = FOCUS;
+    let isFocus = true;
+    let sessions = 0;
+    let timer = null;
+
+    function show() {
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timeEl.textContent = m + ':' + s;
+      modeEl.textContent = isFocus ? 'Focus' : 'Break';
+      countEl.textContent = sessions;
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      startBtn.textContent = 'Start';
+    }
+
+    startBtn.addEventListener('click', function () {
+      if (timer) {
+        stop();
+        return;
+      }
+      startBtn.textContent = 'Pause';
+      timer = setInterval(function () {
+        seconds--;
+        if (seconds <= 0) {
+          if (isFocus) sessions++;
+          isFocus = !isFocus;
+          seconds = isFocus ? FOCUS : BREAK;
+        }
+        show();
+      }, 1000);
+    });
+
+    document.getElementById('reset').addEventListener('click', function () {
+      stop();
+      isFocus = true;
+      seconds = FOCUS;
+      show();
+    });
+
+    show();
+  </script>
+</body>
+</html>
